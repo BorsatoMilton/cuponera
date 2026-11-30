@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: compre_local_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: compre_local
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: compre_local_dev
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/compre_local.sql:/docker-entrypoint-initdb.d/01_compre_local.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d compre_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: compre_local_web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:compre_local_dev@db:5432/compre_local
+      SESSION_SECRET: compre_local_secreto_desarrollo_cambiar_en_prod
+      TZ: America/Argentina/Buenos_Aires
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  adminer:
+    image: adminer:latest
+    container_name: compre_local_adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
