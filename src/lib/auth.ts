@@ -36,6 +36,7 @@ function verificar<T extends { exp: number }>(token: string | undefined): T | nu
     .createHmac("sha256", SECRET)
     .update(data)
     .digest("base64url");
+  if (sig.length !== esperada.length) return null;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(esperada))) {
     return null;
   }
@@ -51,35 +52,44 @@ function verificar<T extends { exp: number }>(token: string | undefined): T | nu
 export const COOKIE_USUARIO = "cl_usuario";
 export const COOKIE_COMERCIO = "cl_comercio";
 
-export function crearTokenUsuario(usuario_id: number, telefono: string, nombre: string | null) {
+export function crearTokenUsuario(
+  usuario_id: number,
+  telefono: string,
+  nombre: string | null
+) {
   return firmar({
     usuario_id,
     telefono,
     nombre,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 30, // 30 días
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
   });
 }
 
-export function crearTokenComercio(comercio_id: number, nombre: string, solo_caja: boolean) {
+export function crearTokenComercio(
+  comercio_id: number,
+  nombre: string,
+  solo_caja: boolean
+) {
   return firmar({
     comercio_id,
     nombre,
     solo_caja,
-    exp: Date.now() + 1000 * 60 * 60 * 12, // 12 horas
+    exp: Date.now() + 1000 * 60 * 60 * 12,
   });
 }
 
-export function obtenerSesionUsuario(): SesionUsuario | null {
-  const token = cookies().get(COOKIE_USUARIO)?.value;
+export async function obtenerSesionUsuario(): Promise<SesionUsuario | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_USUARIO)?.value;
   return verificar<SesionUsuario>(token);
 }
 
-export function obtenerSesionComercio(): SesionComercio | null {
-  const token = cookies().get(COOKIE_COMERCIO)?.value;
+export async function obtenerSesionComercio(): Promise<SesionComercio | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_COMERCIO)?.value;
   return verificar<SesionComercio>(token);
 }
 
-// Almacén en memoria para códigos OTP de verificación de teléfono (desarrollo)
 type RegistroOtp = { codigo: string; expira: number; intentos: number };
 const globalOtp = globalThis as unknown as {
   otpStore?: Map<string, RegistroOtp>;

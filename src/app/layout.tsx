@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import "leaflet/dist/leaflet.css";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+});
 
 export const metadata: Metadata = {
   title: "Compre Local · Cupones cerca tuyo en Rosario",
@@ -20,8 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-AR" suppressHydrationWarning>
-      <body className="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
+    <html lang="es-AR" className={jakarta.variable} suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased"
+      >
         {children}
       </body>
     </html>

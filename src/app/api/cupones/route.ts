@@ -11,8 +11,9 @@ export async function GET(req: NextRequest) {
     const lng = Number(sp.get("lng") || ROSARIO_CENTRO.lng);
     const rubroId = sp.get("rubro_id") ? Number(sp.get("rubro_id")) : null;
     const distanciaKm = sp.get("distancia_km") ? Number(sp.get("distancia_km")) : null;
+    const tipoBeneficio = sp.get("tipo_beneficio") || null;
 
-    const params: (number | null)[] = [lng, lat];
+    const params: (number | string | null)[] = [lng, lat];
     const condiciones: string[] = [
       "c.estado = 'activo'",
       "co.estado = 'activo'",
@@ -23,6 +24,11 @@ export async function GET(req: NextRequest) {
     if (rubroId) {
       params.push(rubroId);
       condiciones.push(`c.rubro_id = $${params.length}`);
+    }
+
+    if (tipoBeneficio && ["2x1", "precio_cerrado", "porcentaje"].includes(tipoBeneficio)) {
+      params.push(tipoBeneficio);
+      condiciones.push(`c.tipo_beneficio = $${params.length}`);
     }
 
     if (distanciaKm && distanciaKm > 0) {

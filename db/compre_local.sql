@@ -1,6 +1,6 @@
 -- ============================================================================
 -- COMPRE LOCAL — Esquema PostgreSQL + PostGIS (Rosario, Santa Fe, Argentina)
--- Todo en español. Sin barrios, sin créditos/puntos, sin tabla de personal.
+-- 6 tablas en español. Sin barrios, sin créditos/puntos, sin tabla de personal.
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS postgis;
@@ -282,39 +282,43 @@ LEFT JOIN cupones_emitidos ce ON ce.cupon_id = c.id
 GROUP BY c.comercio_id, c.id, c.producto, c.tipo_beneficio, c.valor, c.estado;
 
 -- ----------------------------------------------------------------------------
--- 3. DATOS DE PRUEBA (ROSARIO — 5 RUBROS, 10 COMERCIOS)
+-- 3. DATOS DE PRUEBA (ROSARIO — 5 RUBROS, 12 COMERCIOS)
 -- ----------------------------------------------------------------------------
 
 INSERT INTO rubros (nombre, icono, color) VALUES
-  ('Gastronomía', 'utensils', '#E65100'),
-  ('Indumentaria', 'shirt', '#6A1B9A'),
-  ('Tecnología', 'laptop', '#0277BD'),
-  ('Estética', 'sparkles', '#C2185B'),
-  ('Servicios', 'wrench', '#2E7D32');
+  ('Gastronomía', 'utensils', '#FF5500'),
+  ('Indumentaria', 'shirt', '#7C3AED'),
+  ('Tecnología', 'laptop', '#0284C7'),
+  ('Estética', 'sparkles', '#DB2777'),
+  ('Servicios', 'wrench', '#059669');
 
 INSERT INTO comercios (nombre, direccion, rubro_id, latitud, longitud, email, clave_hash, pin_caja_hash) VALUES
   ('La Brasa Burger', 'Av. Pellegrini 1420, Rosario', 1, -32.9562, -60.6448, 'brasa@demo.com', crypt('demo1234', gen_salt('bf')), crypt('1234', gen_salt('bf'))),
   ('Café del Pasaje', 'Córdoba 1154, Rosario', 1, -32.9465, -60.6382, 'cafe@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Pizzería Don Tito', 'Mendoza 3910, Rosario', 1, -32.9498, -60.6785, 'dontito@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
+  ('Heladería Río', 'Av. Wheelwright 1680, Rosario', 1, -32.9365, -60.6445, 'rio@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Indumentaria Sur', 'San Luis 1640, Rosario', 2, -32.9489, -60.6461, 'sur@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Pichincha Denim', 'Jujuy 2340, Rosario', 2, -32.9378, -60.6542, 'denim@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('TecnoRosario Fix', 'Sarmiento 845, Rosario', 3, -32.9479, -60.6359, 'tecno@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Mundo Gamer 341', 'Bv. Oroño 920, Rosario', 3, -32.9461, -60.6531, 'gamer@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Barbería El Clásico', 'Salta 2110, Rosario', 4, -32.9394, -60.6512, 'barber@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
   ('Estética Calma', '3 de Febrero 1580, Rosario', 4, -32.9519, -60.6469, 'calma@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
-  ('Lavadero Express Centro', 'Corrientes 1320, Rosario', 5, -32.9528, -60.6414, 'lavadero@demo.com', crypt('demo1234', gen_salt('bf')), NULL);
+  ('Lavadero Express Centro', 'Corrientes 1320, Rosario', 5, -32.9528, -60.6414, 'lavadero@demo.com', crypt('demo1234', gen_salt('bf')), NULL),
+  ('Bicicletería Parque', 'Bv. Oroño 1850, Rosario', 5, -32.9574, -60.6558, 'bici@demo.com', crypt('demo1234', gen_salt('bf')), NULL);
 
 INSERT INTO cupones (comercio_id, rubro_id, producto, tipo_beneficio, valor, cupo_diario, inicio, fin) VALUES
   (1, 1, 'Hamburguesa Doble Cheddar con Papas', '2x1', NULL, 25, NOW() - INTERVAL '1 day', NOW() + INTERVAL '7 days'),
   (2, 1, 'Café de Especialidad + 2 Medialunas', 'precio_cerrado', 5800.00, 15, NOW() - INTERVAL '1 day', NOW() + INTERVAL '3 hours'),
   (3, 1, 'Pizza Muzzarella Grande al Molde', 'porcentaje', 25, 20, NOW() - INTERVAL '1 day', NOW() + INTERVAL '10 days'),
-  (4, 2, 'Camperas Puffer de Invierno', 'porcentaje', 20, 3, NOW() - INTERVAL '1 day', NOW() + INTERVAL '5 days'),
-  (5, 2, 'Jean Recto Clásico Unisex', 'precio_cerrado', 28900.00, 12, NOW() - INTERVAL '1 day', NOW() + INTERVAL '14 days'),
-  (6, 3, 'Cambio de Vidrio Templado + Limpieza de Pin', 'precio_cerrado', 8500.00, 10, NOW() - INTERVAL '1 day', NOW() + INTERVAL '12 days'),
-  (7, 3, 'Auriculares Inalámbricos Bluetooth', 'porcentaje', 15, 8, NOW() - INTERVAL '1 day', NOW() + INTERVAL '8 days'),
-  (8, 4, 'Corte de Pelo + Perfilado de Barba', 'precio_cerrado', 12000.00, 10, NOW() - INTERVAL '1 day', NOW() + INTERVAL '9 days'),
-  (9, 4, 'Limpieza Facial Profunda', '2x1', NULL, 6, NOW() - INTERVAL '1 day', NOW() + INTERVAL '6 days'),
-  (10, 5, 'Lavado Completo Exterior e Interior Auto', 'porcentaje', 30, 12, NOW() - INTERVAL '1 day', NOW() + INTERVAL '15 days');
+  (4, 1, 'Cuarto de Helado Artesanal', '2x1', NULL, 18, NOW() - INTERVAL '1 day', NOW() + INTERVAL '5 days'),
+  (5, 2, 'Camperas Puffer de Invierno', 'porcentaje', 20, 3, NOW() - INTERVAL '1 day', NOW() + INTERVAL '5 days'),
+  (6, 2, 'Jean Recto Clásico Unisex', 'precio_cerrado', 28900.00, 12, NOW() - INTERVAL '1 day', NOW() + INTERVAL '14 days'),
+  (7, 3, 'Cambio de Vidrio Templado + Limpieza de Pin', 'precio_cerrado', 8500.00, 10, NOW() - INTERVAL '1 day', NOW() + INTERVAL '12 days'),
+  (8, 3, 'Auriculares Inalámbricos Bluetooth', 'porcentaje', 15, 8, NOW() - INTERVAL '1 day', NOW() + INTERVAL '8 days'),
+  (9, 4, 'Corte de Pelo + Perfilado de Barba', 'precio_cerrado', 12000.00, 10, NOW() - INTERVAL '1 day', NOW() + INTERVAL '9 days'),
+  (10, 4, 'Limpieza Facial Profunda', '2x1', NULL, 6, NOW() - INTERVAL '1 day', NOW() + INTERVAL '6 days'),
+  (11, 5, 'Lavado Completo Exterior e Interior Auto', 'porcentaje', 30, 12, NOW() - INTERVAL '1 day', NOW() + INTERVAL '15 days'),
+  (12, 5, 'Service Completo de Frenos y Cambios', 'precio_cerrado', 14500.00, 8, NOW() - INTERVAL '1 day', NOW() + INTERVAL '11 days');
 
 INSERT INTO usuarios (telefono, nombre) VALUES
   ('+5493415550101', 'Martín'),
@@ -322,5 +326,5 @@ INSERT INTO usuarios (telefono, nombre) VALUES
 
 INSERT INTO cupones_emitidos (cupon_id, usuario_id, codigo, emitido_en, vence_en, estado, canjeado_en, monto_venta, cliente_nuevo) VALUES
   (1, 1, 'CL-7K4M9P', NOW() - INTERVAL '3 hours', NOW() - INTERVAL '1 hour', 'canjeado', NOW() - INTERVAL '2 hours', 18500.00, TRUE),
-  (4, 1, 'CL-8N2R5X', NOW() - INTERVAL '20 minutes', NOW() + INTERVAL '100 minutes', 'emitido', NULL, NULL, NULL),
-  (4, 2, 'CL-3W9T6H', NOW() - INTERVAL '10 minutes', NOW() + INTERVAL '110 minutes', 'emitido', NULL, NULL, NULL);
+  (5, 1, 'CL-8N2R5X', NOW() - INTERVAL '20 minutes', NOW() + INTERVAL '100 minutes', 'emitido', NULL, NULL, NULL),
+  (5, 2, 'CL-3W9T6H', NOW() - INTERVAL '10 minutes', NOW() + INTERVAL '110 minutes', 'emitido', NULL, NULL, NULL);

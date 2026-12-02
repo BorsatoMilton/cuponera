@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const codigo = String(Math.floor(100000 + Math.random() * 900000));
     otpStore.set(telefono, {
       codigo,
-      expira: Date.now() + 1000 * 60 * 10, // 10 min
+      expira: Date.now() + 1000 * 60 * 10,
       intentos: 0,
     });
 
@@ -25,7 +25,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       mensaje: "Te enviamos un código de 6 dígitos por WhatsApp/SMS",
-      // En desarrollo devolvemos el código para poder probar sin proveedor SMS pago
       codigo_demo: process.env.NODE_ENV !== "production" ? codigo : undefined,
     });
   } catch {

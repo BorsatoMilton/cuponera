@@ -3,7 +3,7 @@ import { pool } from "@/lib/db";
 import { obtenerSesionUsuario } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
-  const sesion = obtenerSesionUsuario();
+  const sesion = await obtenerSesionUsuario();
   if (!sesion) {
     return NextResponse.json(
       { error: "Primero verificá tu teléfono para generar un cupón", requiere_telefono: true },

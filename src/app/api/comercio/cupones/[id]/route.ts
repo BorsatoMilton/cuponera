@@ -4,18 +4,23 @@ import { obtenerSesionComercio } from "@/lib/auth";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  const sesion = obtenerSesionComercio();
+  const sesion = await obtenerSesionComercio();
   if (!sesion || sesion.solo_caja) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
 
   try {
-    const id = Number(params.id);
+    const { id: rawId } = await context.params;
+    const id = Number(rawId);
     const body = await req.json();
 
-    if (body.estado && ["activo", "pausado"].includes(body.estado) && Object.keys(body).length === 1) {
+    if (
+      body.estado &&
+      ["activo", "pausado"].includes(body.estado) &&
+      Object.keys(body).length === 1
+    ) {
       const { rows } = await pool.query(
         `UPDATE cupones SET estado = $1
          WHERE id = $2 AND comercio_id = $3 AND estado <> 'eliminado'
@@ -67,19 +72,19 @@ export async function PATCH(
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  const sesion = obtenerSesionComercio();
+  const sesion = await obtenerSesionComercio();
   if (!sesion || sesion.solo_caja) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
 
-  // Baja lógica obligatoria (no borra para preservar métricas)
+  const { id: rawId } = await context.params;
   const { rows } = await pool.query(
     `UPDATE cupones SET estado = 'eliminado'
      WHERE id = $1 AND comercio_id = $2
      RETURNING id`,
-    [Number(params.id), sesion.comercio_id]
+    [Number(rawId), sesion.comercio_id]
   );
 
   if (rows.length === 0) {

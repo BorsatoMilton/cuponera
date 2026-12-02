@@ -5,7 +5,7 @@ import { obtenerSesionUsuario } from "@/lib/auth";
 const MOTIVOS = new Set(["no_respetado", "precio_distinto", "cerrado", "otro"]);
 
 export async function POST(req: NextRequest) {
-  const sesion = obtenerSesionUsuario();
+  const sesion = await obtenerSesionUsuario();
   if (!sesion) {
     return NextResponse.json({ error: "Tenés que estar identificado" }, { status: 401 });
   }

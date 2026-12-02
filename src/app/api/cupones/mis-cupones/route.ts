@@ -5,7 +5,7 @@ import { obtenerSesionUsuario } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const sesion = obtenerSesionUsuario();
+  const sesion = await obtenerSesionUsuario();
   if (!sesion) {
     return NextResponse.json({ cupones: [] });
   }

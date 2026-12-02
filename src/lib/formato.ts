@@ -31,15 +31,32 @@ export interface CuponPublico {
   distancia_metros: number;
 }
 
+export interface MiCupon {
+  id: number;
+  cupon_id: number;
+  codigo: string;
+  emitido_en: string;
+  vence_en: string;
+  estado: "emitido" | "canjeado";
+  canjeado_en: string | null;
+  producto: string;
+  tipo_beneficio: "2x1" | "precio_cerrado" | "porcentaje";
+  valor: number | null;
+  comercio_nombre: string;
+  comercio_direccion: string;
+}
+
 export function formatearBeneficioCorto(
   tipo: "2x1" | "precio_cerrado" | "porcentaje",
   valor: number | null
 ): string {
   if (tipo === "2x1") return "2x1";
-  if (tipo === "porcentaje") return `${Math.round(Number(valor || 0))}%`;
+  if (tipo === "porcentaje") return `${Math.round(Number(valor || 0))}% OFF`;
   const num = Number(valor || 0);
   if (num >= 1000) {
-    const miles = (num / 1000).toFixed(num % 1000 === 0 ? 0 : 1).replace(".", ",");
+    const miles = (num / 1000)
+      .toFixed(num % 1000 === 0 ? 0 : 1)
+      .replace(".", ",");
     return `$${miles}k`;
   }
   return `$${Math.round(num)}`;
@@ -68,6 +85,11 @@ export function formatearVigencia(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+export function vencePronto(iso: string): boolean {
+  const diffHoras = (new Date(iso).getTime() - Date.now()) / (1000 * 60 * 60);
+  return diffHoras > 0 && diffHoras <= 6;
 }
 
 export function emojiPorIcono(icono: string): string {

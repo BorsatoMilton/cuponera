@@ -3,12 +3,11 @@ import { pool } from "@/lib/db";
 import { obtenerSesionComercio, rateLimitCanje } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
-  const sesion = obtenerSesionComercio();
+  const sesion = await obtenerSesionComercio();
   if (!sesion) {
     return NextResponse.json({ error: "Iniciá sesión en el comercio" }, { status: 401 });
   }
 
-  // Protección básica contra intentos repetidos de adivinar códigos
   const claveLimite = String(sesion.comercio_id);
   const ahora = Date.now();
   const registro = rateLimitCanje.get(claveLimite);
@@ -42,7 +41,10 @@ export async function POST(req: NextRequest) {
 
     const resultado = rows[0];
     if (!resultado.ok) {
-      const actual = registro && registro.reset > ahora ? registro : { intentos: 0, reset: ahora + 60_000 };
+      const actual =
+        registro && registro.reset > ahora
+          ? registro
+          : { intentos: 0, reset: ahora + 60_000 };
       actual.intentos += 1;
       rateLimitCanje.set(claveLimite, actual);
     }

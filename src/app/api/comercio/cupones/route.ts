@@ -5,7 +5,7 @@ import { obtenerSesionComercio } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const sesion = obtenerSesionComercio();
+  const sesion = await obtenerSesionComercio();
   if (!sesion || sesion.solo_caja) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
@@ -26,7 +26,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const sesion = obtenerSesionComercio();
+  const sesion = await obtenerSesionComercio();
   if (!sesion || sesion.solo_caja) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
