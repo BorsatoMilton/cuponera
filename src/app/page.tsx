@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Store, Sun, Ticket, User } from "lucide-react";
-import VistaUsuario from "@/components/VistaUsuario";
+import { Heart, Map as MapIcon, Moon, Store, Sun, Ticket } from "lucide-react";
+import VistaUsuario, { type Seccion } from "@/components/VistaUsuario";
 import VistaComercio from "@/components/VistaComercio";
 
 export default function HomePage() {
   const [vista, setVista] = useState<"usuario" | "comercio">("usuario");
+  const [seccion, setSeccion] = useState<Seccion>("explorar");
   const [oscuro, setOscuro] = useState(false);
   const [refresco, setRefresco] = useState(0);
   const [misCuponesTrigger, setMisCuponesTrigger] = useState(0);
@@ -26,88 +27,134 @@ export default function HomePage() {
     document.documentElement.classList.toggle("dark", nuevo);
   }
 
+  function irA(s: Seccion) {
+    setVista("usuario");
+    setSeccion(s);
+  }
+
+  function abrirMisCupones() {
+    setVista("usuario");
+    setMisCuponesTrigger((n) => n + 1);
+  }
+
+  const enExplorar = vista === "usuario" && seccion === "explorar";
+  const enFavoritos = vista === "usuario" && seccion === "favoritos";
+
+  const claseNav = (activo: boolean) =>
+    `flex h-11 items-center gap-2 rounded-xl px-3 text-sm transition sm:px-3.5 ${
+      activo
+        ? "bg-cl-surface-2 font-bold text-cl-fg"
+        : "font-semibold text-cl-muted hover:text-cl-fg"
+    }`;
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="flex h-dvh flex-col">
+      {/* En móvil, la vista de usuario trae su propio encabezado flotante y barra inferior */}
+      <header
+        className={`${
+          vista === "usuario" ? "hidden lg:flex" : "flex"
+        } flex-none flex-wrap items-center gap-x-6 gap-y-2 border-b border-cl-border bg-cl-bg px-3 py-3 sm:px-6`}
+      >
         <button
           type="button"
-          onClick={() => setVista("usuario")}
-          className="flex items-center gap-2 text-left"
+          onClick={() => irA("explorar")}
+          aria-label="compreLocal, inicio"
+          className="flex items-center gap-3 text-left"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-marca-500 text-sm font-black text-white shadow-sm shadow-marca-500/30">
-            CL
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-marca-500 text-cl-on-brand">
+            <Ticket className="h-[22px] w-[22px]" strokeWidth={2.2} />
           </span>
-          <div className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <span className="hidden flex-col gap-[3px] sm:flex">
+            <span className="text-[22px] font-extrabold leading-none tracking-[-0.6px] text-cl-fg">
               compre<span className="text-marca-500">local</span>
             </span>
-            <span className="hidden text-[10px] font-bold uppercase tracking-wider text-slate-400 sm:block">
+            <span className="text-xs font-semibold tracking-[.4px] text-cl-muted">
               Rosario · Sin comisiones
             </span>
-          </div>
+          </span>
         </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {vista === "usuario" && (
-            <button
-              type="button"
-              onClick={() => setMisCuponesTrigger((n) => n + 1)}
-              className="relative inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-marca-500 hover:text-marca-500 sm:px-3 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              <Ticket className="h-4 w-4 text-marca-500" />
-              <span className="hidden sm:inline">Mis cupones</span>
-              {cuponesActivos > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-marca-500 px-1 text-[10px] font-black text-white">
-                  {cuponesActivos}
-                </span>
-              )}
-            </button>
-          )}
+        <nav aria-label="Principal" className="flex flex-wrap gap-1">
+          <button
+            type="button"
+            onClick={() => irA("explorar")}
+            aria-current={enExplorar ? "page" : undefined}
+            className={claseNav(enExplorar)}
+          >
+            <MapIcon className="h-[17px] w-[17px]" />
+            <span className="hidden sm:inline">Explorar</span>
+          </button>
+          <button
+            type="button"
+            onClick={abrirMisCupones}
+            className={claseNav(false)}
+          >
+            <Ticket className="h-[17px] w-[17px]" />
+            <span className="hidden sm:inline">Mis cupones</span>
+            {cuponesActivos > 0 && (
+              <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-marca-500 px-1.5 text-xs font-extrabold text-cl-on-brand">
+                {cuponesActivos}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => irA("favoritos")}
+            aria-current={enFavoritos ? "page" : undefined}
+            className={claseNav(enFavoritos)}
+          >
+            <Heart className="h-[17px] w-[17px]" />
+            <span className="hidden sm:inline">Favoritos</span>
+          </button>
+        </nav>
 
-          <div className="inline-flex rounded-xl bg-slate-100 p-0.5 dark:bg-slate-900">
-            <button
-              type="button"
-              onClick={() => setVista("usuario")}
-              className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition ${
-                vista === "usuario"
-                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
-              }`}
-            >
-              <User className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Usuario</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setVista("comercio")}
-              className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition ${
-                vista === "comercio"
-                  ? "bg-marca-500 text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
-              }`}
-            >
-              <Store className="h-3.5 w-3.5" />
-              <span>Comercio</span>
-            </button>
-          </div>
+        <div className="flex-1" />
 
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setVista("comercio")}
+            aria-current={vista === "comercio" ? "page" : undefined}
+            className={`flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-bold transition ${
+              vista === "comercio"
+                ? "border-marca-500 bg-marca-500 text-cl-on-brand"
+                : "border-cl-border text-cl-fg hover:border-marca-500"
+            }`}
+          >
+            <Store
+              className={`h-[17px] w-[17px] ${
+                vista === "comercio" ? "" : "text-cl-acento"
+              }`}
+            />
+            Soy comercio
+          </button>
           <button
             type="button"
             onClick={alternarTema}
-            aria-label="Cambiar modo claro u oscuro"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+            aria-label={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-cl-border bg-cl-surface text-cl-fg transition hover:border-marca-500"
           >
-            {oscuro ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {oscuro ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
         </div>
       </header>
 
-      <main className="flex-1">
+      <main
+        className={`min-h-0 flex-1 ${
+          vista === "comercio" ? "overflow-y-auto" : "overflow-hidden"
+        }`}
+      >
         {vista === "usuario" ? (
           <VistaUsuario
             refresco={refresco}
+            seccion={seccion}
+            onCambiarSeccion={setSeccion}
             abrirMisCuponesTrigger={misCuponesTrigger}
+            cantidadActivos={cuponesActivos}
             onActualizarCantidadActivos={setCuponesActivos}
+            oscuro={oscuro}
+            onAlternarTema={alternarTema}
+            onIrAComercio={() => setVista("comercio")}
           />
         ) : (
           <VistaComercio onCambioDatos={() => setRefresco((n) => n + 1)} />

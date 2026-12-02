@@ -30,7 +30,7 @@ export default function RootLayout({
     <html lang="es-AR" className={jakarta.variable} suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased"
+        className="font-sans bg-cl-bg text-cl-fg antialiased"
       >
         {children}
       </body>

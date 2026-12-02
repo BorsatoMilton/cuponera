@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
-import { Crosshair, List, Minus, Plus } from "lucide-react";
-import {
-  CuponPublico,
-  emojiPorIcono,
-  formatearBeneficioCorto,
-} from "@/lib/formato";
+import { Crosshair, Minus, Plus } from "lucide-react";
+import { CuponPublico, formatearBeneficioPin } from "@/lib/formato";
+import { svgRubro } from "@/lib/iconos";
 import {
   MAP_STYLE_URL,
   OPCIONES_MAPA_2D,
@@ -21,7 +18,6 @@ interface Props {
   onCambiarUbicacionUsuario: (pos: { lat: number; lng: number }) => void;
   seleccionado: CuponPublico | null;
   onSeleccionar: (c: CuponPublico) => void;
-  onIrALista: () => void;
 }
 
 export default function MapaRosario({
@@ -30,7 +26,6 @@ export default function MapaRosario({
   onCambiarUbicacionUsuario,
   seleccionado,
   onSeleccionar,
-  onIrALista,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -68,7 +63,7 @@ export default function MapaRosario({
     map.touchZoomRotate.disableRotation();
     map.addControl(
       new maplibregl.AttributionControl({ compact: true }),
-      "bottom-left"
+      "bottom-right"
     );
 
     map.on("load", () => setMapaListo(true));
@@ -120,18 +115,20 @@ export default function MapaRosario({
   // Vuelo suave al seleccionar un cupón
   useEffect(() => {
     if (seleccionado && mapRef.current) {
-      const movil = window.innerWidth < 640;
+      // Dejamos el pin a la vista: en escritorio la ficha ocupa la derecha,
+      // en móvil ocupa la parte de abajo.
+      const escritorio = window.innerWidth >= 1024;
       mapRef.current.flyTo({
         center: [Number(seleccionado.longitud), Number(seleccionado.latitud)],
         zoom: Math.max(mapRef.current.getZoom(), 15.2),
-        offset: [0, movil ? -120 : 0],
+        offset: escritorio ? [-190, 40] : [0, -170],
         speed: 1.4,
         essential: true,
       });
     }
   }, [seleccionado]);
 
-  // Renderizado de pines estilo Zonaprop (etiqueta + punto exacto)
+  // Pines: pastilla blanca con ícono de rubro + beneficio; la seleccionada en color de marca
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -143,25 +140,33 @@ export default function MapaRosario({
 
     cupones.forEach((c) => {
       const esSel = seleccionado?.id === c.id;
-      const corto = formatearBeneficioCorto(c.tipo_beneficio, c.valor);
-      const emoji = emojiPorIcono(c.rubro_icono);
+      const corto = formatearBeneficioPin(c.tipo_beneficio, c.valor);
+      const icono = svgRubro(c.rubro_icono, esSel ? 16 : 14);
 
       const wrapper = document.createElement("div");
-      wrapper.className = `zp-pin-wrapper ${esSel ? "seleccionado" : ""}`;
+      wrapper.className = `cl-pin ${esSel ? "sel" : ""}`;
       wrapper.setAttribute("role", "button");
-      wrapper.setAttribute("aria-label", `${c.comercio_nombre}: ${corto}`);
+      wrapper.setAttribute("tabindex", "0");
+      wrapper.setAttribute(
+        "aria-label",
+        `${c.comercio_nombre}, ${corto}${esSel ? ", seleccionado" : ""}`
+      );
 
       if (modoCompacto) {
-        wrapper.innerHTML = `<div class="zp-pin-compacto" style="background:${c.rubro_color}">${emoji}</div>`;
+        wrapper.innerHTML = `<div class="cl-pin-compacto">${icono}</div>`;
       } else {
-        wrapper.innerHTML = `
-          <div class="zp-pin-pill" style="background:${c.rubro_color}">
-            <span>${emoji}</span>
-            <span>${corto}</span>
-          </div>
-          <div class="zp-pin-dot" style="background:${c.rubro_color}"></div>
-        `;
+        const texto = document.createElement("span");
+        texto.textContent = corto;
+        wrapper.innerHTML = `<div class="cl-pin-pill"><span class="cl-pin-ico">${icono}</span></div><div class="cl-pin-tip"></div>`;
+        wrapper.firstElementChild?.appendChild(texto);
       }
+
+      wrapper.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          onSeleccionar(c);
+        }
+      });
 
       wrapper.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -193,7 +198,7 @@ export default function MapaRosario({
   }
 
   return (
-    <div className="mapa-vectorial-wrap relative h-full w-full bg-slate-100 dark:bg-slate-900">
+    <div className="mapa-vectorial-wrap relative h-full w-full bg-cl-surface-2">
       <div ref={containerRef} className="h-full w-full" />
 
       {!mapaListo && (
@@ -205,65 +210,47 @@ export default function MapaRosario({
         </div>
       )}
 
-      {/* Píldora flotante superior central estilo Zonaprop */}
-      <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3">
-        <button
-          type="button"
-          onClick={onIrALista}
-          className="pointer-events-auto flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 transition hover:bg-slate-50 active:scale-95 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/10"
-        >
-          <span className="h-2 w-2 rounded-full bg-marca-500" />
-          <span>
-            {cupones.length}{" "}
-            {cupones.length === 1 ? "cupón activo" : "cupones activos"} cerca tuyo
-          </span>
-          <span className="text-marca-500 underline underline-offset-2">
-            Ver listado
-          </span>
-        </button>
-      </div>
-
-      {/* Controles flotantes unificados inferior derecho */}
-      <div className="absolute bottom-6 right-3 z-20 flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg shadow-slate-900/15 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10">
+      {/* Controles: escritorio abajo a la izquierda (como el diseño) */}
+      <div className="absolute bottom-4 left-4 z-20 hidden flex-col overflow-hidden rounded-[14px] border border-cl-border bg-cl-overlay lg:flex">
         <button
           type="button"
           onClick={centrarEnUsuario}
-          title="Volver a mi ubicación"
-          aria-label="Volver a mi ubicación"
-          className="flex h-11 w-11 items-center justify-center text-marca-500 transition hover:bg-slate-50 active:bg-slate-100 dark:hover:bg-slate-800"
+          aria-label="Centrar en mi ubicación"
+          className="flex h-12 w-12 items-center justify-center border-b border-cl-border text-cl-info transition hover:bg-cl-surface-2"
         >
-          <Crosshair className="h-[18px] w-[18px]" />
+          <Crosshair className="h-5 w-5" />
         </button>
         <button
           type="button"
           onClick={() => cambiarZoom(1)}
-          aria-label="Acercar mapa"
-          className="flex h-10 w-11 items-center justify-center border-t border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          aria-label="Acercar"
+          className="flex h-12 w-12 items-center justify-center border-b border-cl-border text-cl-fg transition hover:bg-cl-surface-2"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-5 w-5" />
         </button>
         <button
           type="button"
           onClick={() => cambiarZoom(-1)}
-          aria-label="Alejar mapa"
-          className="flex h-10 w-11 items-center justify-center border-t border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          aria-label="Alejar"
+          className="flex h-12 w-12 items-center justify-center text-cl-fg transition hover:bg-cl-surface-2"
         >
-          <Minus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={onIrALista}
-          title="Ver listado"
-          aria-label="Ver listado"
-          className="hidden h-10 w-11 items-center justify-center border-t border-slate-200 text-slate-700 hover:bg-slate-50 sm:flex dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          <List className="h-4 w-4" />
+          <Minus className="h-5 w-5" />
         </button>
       </div>
 
+      {/* Móvil: solo "centrar en mí", debajo de la barra de búsqueda flotante */}
+      <button
+        type="button"
+        onClick={centrarEnUsuario}
+        aria-label="Centrar en mi ubicación"
+        className="absolute right-3 top-[196px] z-20 flex h-12 w-12 items-center justify-center rounded-[14px] border border-cl-border bg-cl-overlay text-cl-info shadow-lg lg:hidden"
+      >
+        <Crosshair className="h-5 w-5" />
+      </button>
+
       {/* Ayuda sutil que se desvanece sola */}
       <div
-        className={`pointer-events-none absolute bottom-9 left-3 z-20 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-md ring-1 ring-slate-900/5 transition-opacity duration-500 dark:bg-slate-900/95 dark:text-slate-300 dark:ring-white/10 ${
+        className={`pointer-events-none absolute bottom-5 left-1/2 z-20 hidden -translate-x-1/2 rounded-full border border-cl-border bg-cl-overlay px-3.5 py-1.5 text-xs font-semibold text-cl-muted transition-opacity duration-500 lg:block ${
           mostrarAyuda ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -271,4 +258,4 @@ export default function MapaRosario({
       </div>
     </div>
   );
-}
+}

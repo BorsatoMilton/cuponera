@@ -108,3 +108,42 @@ export function emojiPorIcono(icono: string): string {
       return "🏷️";
   }
 }
+
+/** Texto corto para el pin del mapa: "35%", "2x1", "$5,8k" */
+export function formatearBeneficioPin(
+  tipo: "2x1" | "precio_cerrado" | "porcentaje",
+  valor: number | null
+): string {
+  if (tipo === "porcentaje") return `${Math.round(Number(valor || 0))}%`;
+  return formatearBeneficioCorto(tipo, valor);
+}
+
+/** Valor grande + etiqueta chica, para el talón del cupón */
+export function partesBeneficio(
+  tipo: "2x1" | "precio_cerrado" | "porcentaje",
+  valor: number | null,
+  largo = false
+): { grande: string; etiqueta: string } {
+  if (tipo === "porcentaje")
+    return { grande: `${Math.round(Number(valor || 0))}%`, etiqueta: "OFF" };
+  if (tipo === "2x1") return { grande: "2x1", etiqueta: "PROMO" };
+  return {
+    grande: largo
+      ? formatearBeneficioLargo(tipo, valor)
+      : formatearBeneficioCorto(tipo, valor),
+    etiqueta: "FINAL",
+  };
+}
+
+export function minutosCaminando(metros: number): string {
+  return `${Math.max(1, Math.round(metros / 80))} min`;
+}
+
+export function iniciales(nombre: string): string {
+  return nombre
+    .split(/\s+/)
+    .filter((p) => p && !["de", "del", "la", "el", "los", "las", "y"].includes(p))
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}

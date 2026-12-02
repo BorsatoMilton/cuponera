@@ -2,6 +2,152 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== Tokens del rediseño "Explorar" ===== */
+:root {
+  --cl-bg: #f6f7f9;
+  --cl-surface: #ffffff;
+  --cl-surface-2: #eef1f5;
+  --cl-border: #dde2ea;
+  --cl-fg: #0e1220;
+  --cl-muted: #5b6478;
+  --cl-overlay: rgba(255, 255, 255, 0.94);
+  --cl-acento: #c2410c;
+  --cl-ok: #047857;
+  --cl-alerta: #b45309;
+  --cl-info: #2563eb;
+}
+
+.dark {
+  --cl-bg: #0a0e16;
+  --cl-surface: #121826;
+  --cl-surface-2: #1a2233;
+  --cl-border: #283247;
+  --cl-fg: #f3f5f9;
+  --cl-muted: #a6b0c4;
+  --cl-overlay: rgba(10, 14, 22, 0.92);
+  --cl-acento: #ffa57a;
+  --cl-ok: #34d399;
+  --cl-alerta: #fbbf24;
+  --cl-info: #60a5fa;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ffb38a;
+  outline-offset: 2px;
+}
+
+/* Punto verde "en vivo" */
+@keyframes clpulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+  100% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+}
+.cl-live {
+  animation: clpulse 1.8s ease-out infinite;
+}
+
+/* Troquel del ticket: semicírculos transparentes a cada lado */
+.cl-troquel {
+  background:
+    radial-gradient(circle at 0 50%, transparent 12px, #ffffff 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 12px, #ffffff 12.5px) right / 51% 100% no-repeat;
+}
+
+/* Pines del mapa: pastilla blanca con ícono de rubro; la seleccionada va en color de marca */
+.cl-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-pin:hover {
+  transform: translateY(-2px);
+  z-index: 30 !important;
+}
+.cl-pin.sel {
+  z-index: 40 !important;
+}
+.cl-pin-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px 0 6px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #ffffff;
+  color: #0e1220;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+.cl-pin-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #fff0e8;
+  color: #c2410c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.cl-pin-tip {
+  width: 0;
+  height: 0;
+  margin-top: -1px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid #ffffff;
+}
+.cl-pin.sel .cl-pin-pill {
+  height: 46px;
+  padding: 0 16px 0 6px;
+  border: 3px solid #ffffff;
+  background: #ff5500;
+  color: #170800;
+  font-size: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.cl-pin.sel .cl-pin-ico {
+  width: 30px;
+  height: 30px;
+  background: #ffffff;
+  color: #170800;
+}
+.cl-pin.sel .cl-pin-tip {
+  border-left-width: 8px;
+  border-right-width: 8px;
+  border-top-width: 10px;
+}
+.cl-pin-compacto {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #c2410c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.cl-pin.sel .cl-pin-compacto {
+  background: #ff5500;
+  color: #170800;
+  border: 3px solid #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-live, .anim-sheet { animation: none; }
+  .cl-pin { transition: none; }
+}
+
 .maplibregl-map {
   width: 100%;
   height: 100%;
